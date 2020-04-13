@@ -9,9 +9,7 @@
 	3b. Consistent means that cards, pieces, interaction etc all behave the same across different game setups. There are no bespoke mechanics for particular games. Shuffling is always the same kind of action, drawing is always the same, etc.
 4. The app doesn't distract with un-useful "real life" toy mechanics, like physics, player models, useless 3d elements, flashy animations, etc. The goal is not to faithfully translate the literal experience of playing a game on a table, it's to translate the functional experience in a way that makes sense for the online medium and adapts to the device constraints.
 
-## Core Abstractions
-
-### Game Objects
+## Game Objects
 
 A game object is a discrete object which has a physical representation in a real board game. Examples:
 
@@ -23,13 +21,102 @@ A game object is a discrete object which has a physical representation in a real
 
 Game objects can be held in a player's hand, placed on the board, or put in storage. The abstract Game Object doesn't have any meaning or special behaviors, but each implementation adds behaviors. Cards have front and back, tokens have values, dice have sides, tiles have orientations, etc.
 
-### Arrangements
+### Card
+
+*Data*
+
+* Front: A _face_, which can contain an image, text, and different _countable value_s
+* Back: A _face_
+
+*State*
+
+* Top face: which face is visible
+* Orientation: N/S/E/W
+
+### Meeple
+
+*Data*
+
+* Color: any color value
+* Class: a user-defined string to distinguish types of meeples for multi-meeple games
+* Worth: the inherent _countable value_ of the meeple
+
+*State*
+
+* Orientation: N/S/E/W
+* Flat: whether the meeple is laying down
+
+### Token
+
+*Data*
+
+* Color: any color value
+* Front: a _face_ (face contains the countable value of the token)
+* Back: a _face_ (automatically mirrors front if not specified)
+
+*State*
+
+* Visible face: determines the currently 'selected' face
+
+### Die
+
+*Data*
+
+* Face count: number of sides
+* Pips: a list of pips found on each face. Ordering doesn't matter since outcomes will be generated randomly, not physically.
+* Color: any color value
+
+*State*
+
+* Visible face: determines the currently 'selected' face
+
+### Tile
+
+*Data*
+
+* Front: a _face_
+* Back: a _face_
+
+*State*
+
+* Visible face
+
+## Arrangements
 
 Arrangements exist either on the game area or in the player's hand. Their use is to simply arrange game objects in particular formats. For instance:
 
-1. Stacks (which can make decks)
+1. Lines (which can make decks, rows, etc, with wrapping option)
 2. Grids (where 2-dimensionality has meaning)
-3. Rows (where dimensionality has no meaning, wrapping can occur, etc)
 
-## Core Mechanics
+### Line
 
+A simple line of game objects.
+
+Lines represent many things, but always a 1D collection. A line could be a stacked deck of cards, or a line of meeples, or a row of cards on the board, etc, etc.
+
+Users can take from the start, end, or select an item from the middle. Items can be added anywhere on the stack, with special actions for Add to Start, Add to End, and Shuffle In.
+
+*Data*
+
+* Orientation - Stack, Row, or Column
+* Wrap - true/false - for row/column orientations, wraps the visual display of the line when it reaches visual boundaries
+* Allow ordered add - whether users can put an item in a specific place in the stack. This might make sense for a stack of dice, but probably not for a deck of cards.
+
+*State*
+
+Stack keeps track of the items within it and their ordering.
+
+### Grid
+
+A basic snap-to-grid layout on which game objects can be dropped.
+
+Stacks are often placed inside grids as well.
+
+*Data*
+
+* Width
+* Height
+
+*State*
+
+Grid keeps track of the presence of game objects in each cell
