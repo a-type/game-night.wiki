@@ -9,6 +9,10 @@
 	3b. Consistent means that cards, pieces, interaction etc all behave the same across different game setups. There are no bespoke mechanics for particular games. Shuffling is always the same kind of action, drawing is always the same, etc.
 4. The app doesn't distract with un-useful "real life" toy mechanics, like physics, player models, useless 3d elements, flashy animations, etc. The goal is not to faithfully translate the literal experience of playing a game on a table, it's to translate the functional experience in a way that makes sense for the online medium and adapts to the device constraints.
 
+## Open Design Questions
+
+* Should game objects be capable of implementing more than one behavior at once? Specifically, does it make sense for typical Game Objects (Cards, etc) to be separate ideas from Arrangements (Stacks, etc), or should a Card also be a Plane inherently so that it's easy to create setups where cards can be stacked by the user?
+
 ## Game Objects
 
 A game object is a discrete object which has a physical representation in a real board game. Examples:
@@ -85,8 +89,22 @@ Game objects can be held in a player's hand, placed on the board, or put in stor
 
 Arrangements exist either on the game area or in the player's hand. Their use is to simply arrange game objects in particular formats. For instance:
 
-1. Lines (which can make decks, rows, etc, with wrapping option)
-2. Grids (where 2-dimensionality has meaning)
+1. Planes (where children rest on a free-placement area)
+2. Lines (which can make decks, rows, etc, with wrapping option)
+3. Grids (where 2-dimensionality has meaning)
+4. Categorizers (which group their children intelligently)
+
+### Plane
+
+A plane can store children, but doesn't lock children to any particular orientation. Planes are the simplest arranger and good for most use cases. When the user picks up an object that's a Plane, its children move with it.
+
+*Data*
+
+None
+
+*State*
+
+Tracks the free positions of its children. Children are not ordered.
 
 ### Line
 
@@ -120,3 +138,11 @@ Stacks are often placed inside grids as well.
 *State*
 
 Grid keeps track of the presence of game objects in each cell
+
+### Categorizer
+
+A Categorizer groups its child items into stacks according to a condition. It acts as a single placement target and intelligently arranges things dropped on it.
+
+*Data*
+
+* Categorize by: a data property to sort children by. Eg "Value" or "Class" or "Color"
